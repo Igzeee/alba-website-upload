@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Alba Developers Contractor Induction &amp; SWMS — 5 St Laurent Blvd, Point Cook</title>
+  <meta name="description" content="Contractor induction and SWMS portal for Alba Developers project at 5 St Laurent Boulevard, Point Cook." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange: #E8720C;
+      --orange-dark: #b85500;
+      --ink: #2C2C2C;
+      --page: #f4f1ea;
+      --card: #ffffff;
+      --line: #e4ddd1;
+      --muted: #6b655e;
+      --charcoal: #171615;
+    }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(232, 114, 12, 0.08), transparent 30%),
+        linear-gradient(180deg, #fbf9f4 0%, var(--page) 100%);
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background:
+        linear-gradient(135deg, rgba(232, 114, 12, 0.96) 0%, rgba(184, 85, 0, 0.96) 100%);
+      color: white;
+      padding: 28px 20px 22px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 18px 50px rgba(68, 29, 0, 0.16);
+    }
+    .header .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      opacity: 0.88;
+      margin-bottom: 10px;
+    }
+    .header h1 {
+      font-size: clamp(24px, 5vw, 34px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .header .sub {
+      font-size: 13px;
+      opacity: 0.9;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .header .contact {
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* ── NAV TABS ── */
+    .tabs {
+      display: flex;
+      background: rgba(23, 22, 21, 0.97);
+      border-bottom: 3px solid var(--orange);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 14px 8px;
+      border: none;
+      background: transparent;
+      color: #ccc;
+      font-family: 'Sora', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { color: white; }
+    .tab-btn.active { background: var(--orange); color: white; }
+
+    /* ── CONTENT PANELS ── */
+    .panel { display: none; padding: 26px 16px; max-width: 760px; margin: 0 auto; }
+    .panel.active { display: block; }
+
+    /* ── CARDS ── */
+    .card {
+      background: rgba(255,255,255,0.96);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      border: 1px solid var(--line);
+      box-shadow: 0 16px 40px rgba(31, 21, 10, 0.06);
+    }
+    .card h2 {
+      font-size: 16px;
+      color: var(--orange);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid rgba(232, 114, 12, 0.18);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .card h2 .icon { font-size: 20px; }
+    .card p { margin-bottom: 8px; font-size: 14px; }
+    .card ul { padding-left: 20px; }
+    .card ul li { margin-bottom: 8px; font-size: 14px; }
+
+    /* ── ALERT BOX ── */
+    .alert {
+      background: #fff3cd;
+      border-left: 4px solid var(--orange);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .alert.red {
+      background: #ffe5e5;
+      border-color: #cc0000;
+    }
+    .alert strong { display: block; margin-bottom: 4px; }
+
+    /* ── HRCW TABLE ── */
+    .hrcw-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+    }
+    .hrcw-item:last-child { border-bottom: none; }
+    .hrcw-item .badge {
+      background: var(--orange);
+      color: white;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: bold;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+    .hrcw-item .badge.grey { background: #999; }
+
+    /* ── FORM STYLES ── */
+    .form-section { margin-bottom: 20px; }
+    .form-section h3 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid #ddd;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      margin-top: 12px;
+      color: #3f3a35;
+    }
+    label .req { color: var(--orange); }
+    input[type="text"], input[type="tel"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #d7d0c4;
+      border-radius: 10px;
+      font-family: 'Sora', sans-serif;
+      font-size: 14px;
+      color: var(--ink);
+      background: #fffdfa;
+      appearance: auto;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--orange);
+      box-shadow: 0 0 0 4px rgba(232, 114, 12, 0.12);
+    }
+    textarea { height: 80px; resize: vertical; }
+
+    /* ── CHECKBOXES ── */
+    .check-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      background: #faf7f1;
+      border: 1px solid #e5ddcf;
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--orange);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ── SIGNATURE ── */
+    .sig-wrap {
+      border: 2px solid #ccc;
+      border-radius: 10px;
+      background: #faf7f1;
+      position: relative;
+      margin-top: 8px;
+    }
+    #signatureCanvas {
+      display: block;
+      width: 100%;
+      height: 140px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .sig-controls {
+      display: flex;
+      justify-content: flex-end;
+      padding: 6px 10px;
+      border-top: 1px solid #eee;
+    }
+    .btn-clear {
+      background: none;
+      border: 1px solid #ccc;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-family: 'Sora', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: #666;
+    }
+    .btn-clear:hover { background: #eee; }
+
+    /* ── DECLARATION ── */
+    .declaration {
+      background: #f0f7ff;
+      border: 1px solid #b0cce0;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 13px;
+      color: #333;
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+    .declaration-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .declaration-check input { width: 20px; height: 20px; accent-color: #E8720C; margin-top: 2px; flex-shrink: 0; }
+
+    /* ── SUBMIT BUTTON ── */
+    .btn-submit {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--orange) 0%, var(--orange-dark) 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Sora', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      box-shadow: 0 14px 28px rgba(184, 85, 0, 0.18);
+    }
+    .btn-submit:hover { background: #c5600a; }
+
+    /* ── SUCCESS MESSAGE ── */
+    #successMsg {
+      display: none;
+      background: #e6f9ee;
+      border: 2px solid #27ae60;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      margin-top: 16px;
+    }
+    #successMsg h3 { color: #27ae60; margin-bottom: 8px; font-size: 18px; }
+    #successMsg p { font-size: 14px; color: #333; }
+
+    /* ── DISCLAIMER ── */
+    .disclaimer {
+      background: rgba(255,255,255,0.72);
+      border-top: 1px solid #ddd;
+      padding: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    a {
+      color: inherit;
+      text-underline-offset: 3px;
+    }
+
+    .portal-note {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 16px 0;
+    }
+    .portal-note .inner {
+      background: rgba(23, 22, 21, 0.92);
+      color: #f8f4ec;
+      border-radius: 14px;
+      padding: 14px 16px;
+      border: 1px solid rgba(232, 114, 12, 0.22);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.08);
+    }
+    .portal-note strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ffd0b1;
+    }
+    .portal-note p {
+      font-size: 13px;
+      line-height: 1.6;
+      color: rgba(248, 244, 236, 0.82);
+    }
+
+    @media (max-width: 640px) {
+      .header { padding: 24px 16px 18px; }
+      .header .contact { line-height: 1.5; }
+      .check-grid { grid-template-columns: 1fr; }
+      .tab-btn { font-size: 11px; padding: 13px 6px; }
+    }
+
+    @media print {
+      .tabs, .tab-btn { display: none !important; }
+      .panel { display: block !important; }
+      .portal-note { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="eyebrow">Alba Developers Contractor Portal</div>
+  <h1>Site Induction &amp; SWMS</h1>
+  <div class="sub">5 St Laurent Boulevard, Point Cook VIC 3030</div>
+  <div class="contact">Alba Developers Pty Ltd &nbsp;|&nbsp; Contractors complete this induction before starting on site</div>
+</div>
+
+<div class="portal-note">
+  <div class="inner">
+    <strong>Before You Start</strong>
+    <p>This page is a standalone contractor link for the Point Cook project. It is intended for subcontractors, suppliers, and site visitors and does not need to appear in the public website navigation.</p>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('induction', this)">📋 Induction</button>
+  <button class="tab-btn" onclick="showTab('hrcw', this)">⚠️ HRCW</button>
+  <button class="tab-btn" onclick="showTab('swms', this)">✍️ SWMS Form</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TAB 1: INDUCTION -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div id="induction" class="panel active">
+
+  <div class="alert red">
+    <strong>⛔ READ BEFORE YOU START WORK</strong>
+    You must complete this induction AND the SWMS form (tap "SWMS Form" tab above) before commencing any work on site.
+  </div>
+
+  <!-- 1. Site Overview -->
+  <div class="card">
+    <h2><span class="icon">🏗️</span> Site Overview</h2>
+    <p><strong>Address:</strong> 5 St Laurent Boulevard, Point Cook VIC 3030</p>
+    <p><strong>Project:</strong> Residential construction project managed by Alba Developers Pty Ltd</p>
+    <p><strong>Principal Contractor:</strong> Alba Developers Pty Ltd</p>
+    <p><strong>Contractor Contact:</strong> <a href="tel:0431286696">0431 286 696</a></p>
+    <p><strong>Website:</strong> <a href="https://www.albadevelopers.com" target="_blank" rel="noopener noreferrer">www.albadevelopers.com</a></p>
+    <p><strong>Emergency:</strong> Call 000 first, then notify the Alba site contact</p>
+  </div>
+
+  <!-- 2. White Card -->
+  <div class="card">
+    <h2><span class="icon">🪪</span> White Card — Mandatory</h2>
+    <div class="alert">
+      <strong>You MUST have a current White Card on you at all times on site.</strong>
+      No White Card = no work. Alba Developers may ask to sight it at any time before or during your attendance.
+    </div>
+    <p>Your White Card number is recorded in the SWMS form. This is a legal requirement under the <em>OHS Regulations 2017 (Vic)</em>, Part 5.1, Division 3.</p>
+  </div>
+
+  <!-- 3. Site Access & Egress -->
+  <div class="card">
+    <h2><span class="icon">🚗</span> Site Access &amp; Egress</h2>
+    <ul>
+      <li>Enter via the designated site access point — do not use neighbouring properties</li>
+      <li>Reduce speed to walking pace when entering and exiting the site</li>
+      <li>Sign in and out every day — speak to the Alba site contact on your first visit</li>
+      <li>Visitors must be escorted at all times</li>
+      <li>Park only in designated areas — do not block emergency access</li>
+    </ul>
+  </div>
+
+  <!-- 4. Site Hazards -->
+  <div class="card">
+    <h2><span class="icon">⚠️</span> Site Hazards — Know Before You Go</h2>
+    <ul>
+      <li><strong>Working at height</strong> — framing, roofing, scaffolding, upper-level work is present on this site. Fall arrest or guardrails required for work above 2m.</li>
+      <li><strong>Powered mobile plant</strong> — excavators, concrete trucks, bobcats may be operating. Maintain safe distance and eye contact with operators.</li>
+      <li><strong>Excavations</strong> — footings and trenches may be open. Do not enter excavations without authorisation. Stay behind barriers.</li>
+      <li><strong>Underground services</strong> — gas, water, electrical and comms may be present. Dial Before You Dig before any excavation.</li>
+      <li><strong>Overhead hazards</strong> — falling objects, materials being lifted. Always wear a hard hat.</li>
+      <li><strong>Electrical</strong> — temporary power boards on site. Do not use damaged leads or tools. Report faults immediately.</li>
+      <li><strong>Manual handling</strong> — use mechanical aids where possible. Ask for help with heavy loads.</li>
+      <li><strong>Slips, trips, falls</strong> — uneven ground, loose material. Wear safety boots at all times.</li>
+      <li><strong>Noise and dust</strong> — use hearing protection and dust mask when required.</li>
+    </ul>
+  </div>
+
+  <!-- 5. Emergency Procedures -->
+  <div class="card">
+    <h2><span class="icon">🚨</span> Emergency Procedures</h2>
+    <div class="alert red">
+      <strong>Emergency: Call 000 immediately</strong>
+      Then call Alba site contact: 0431 286 696
+    </div>
+    <ul>
+      <li><strong>Evacuation:</strong> Stop work, secure tools, proceed to the site assembly point (front of property near street)</li>
+      <li><strong>First aid kit:</strong> Located in the site shed / site vehicle — confirm exact location on arrival</li>
+      <li><strong>Nearest hospital:</strong> Werribee Mercy Hospital, 260 Shadwell Rd, Hoppers Crossing (~10 min)</li>
+      <li><strong>Fire:</strong> Evacuate, call 000, do not re-enter</li>
+      <li><strong>Report all incidents and near-misses</strong> to Alba Developers immediately, no matter how minor</li>
+    </ul>
+  </div>
+
+  <!-- 6. Site Rules -->
+  <div class="card">
+    <h2><span class="icon">📜</span> Site Rules</h2>
+    <ul>
+      <li><strong>Minimum PPE at all times:</strong> Hard hat, high-visibility vest/shirt, safety boots. Additional PPE as required for your task.</li>
+      <li><strong>Zero tolerance:</strong> No alcohol or drugs on site. Anyone suspected of impairment will be removed from site.</li>
+      <li><strong>No smoking</strong> on site. Designated smoking area offsite only.</li>
+      <li><strong>Report all hazards</strong> to the Alba site contact immediately.</li>
+      <li><strong>Keep site tidy</strong> — clean up your work area daily. Dispose of waste in designated bins.</li>
+      <li><strong>No children or unauthorised persons</strong> on site at any time.</li>
+      <li><strong>Respect neighbours</strong> — no excessive noise before 7am or after 6pm on weekdays, no work on Sundays without approval.</li>
+      <li><strong>Damage:</strong> Report any accidental damage to the supervisor immediately.</li>
+    </ul>
+  </div>
+
+  <!-- 7. Amenities -->
+  <div class="card">
+    <h2><span class="icon">🚻</span> Amenities</h2>
+    <ul>
+      <li><strong>Toilets:</strong> Portable toilet on site — location confirmed by supervisor on arrival</li>
+      <li><strong>Drinking water:</strong> Bring your own water. Site may have limited supply.</li>
+      <li><strong>Shade/rest area:</strong> Site shed — ask supervisor for access during breaks</li>
+    </ul>
+  </div>
+
+  <div style="text-align:center; padding: 16px 0 8px;">
+    <button class="btn-submit" onclick="showTab('swms', document.querySelectorAll('.tab-btn')[2])" style="max-width:340px;">
+      ✅ I've read the induction — go to SWMS Form →
+    </button>
+  </div>
+
+</div><!-- /panel induction -->
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TAB 2: HRCW -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div id="hrcw" class="panel">
+
+  <div class="card">
+    <h2><span class="icon">⚠️</span> High-Risk Construction Work</h2>
+    <p style="margin-bottom:14px; font-size:14px;">
+      Under the <em>OHS Regulations 2017 (Vic), Reg 322</em>, a <strong>Safe Work Method Statement (SWMS) is legally required</strong> before starting any High-Risk Construction Work (HRCW). The following categories may apply at this site depending on your trade and stage of works.
+    </p>
+
+    <div class="hrcw-item">
+      <span class="badge">HRCW</span>
+      <div><strong>Falls &gt; 2 metres</strong><br><span style="font-size:13px; color:#555;">Roofing, upper floor framing, scaffolding, working from ladders above 2m. Requires fall protection — guardrails, harnesses, or safety mesh.</span></div>
+    </div>
+    <div class="hrcw-item">
+      <span class="badge">HRCW</span>
+      <div><strong>Powered mobile plant</strong><br><span style="font-size:13px; color:#555;">Excavators, cranes, concrete trucks, bobcats operating on site. Exclusion zones must be maintained.</span></div>
+    </div>
+    <div class="hrcw-item">
+      <span class="badge">HRCW</span>
+      <div><strong>Excavation &gt; 1.5 metres deep</strong><br><span style="font-size:13px; color:#555;">Trenches or shafts deeper than 1.5m. Requires shoring or batter slopes. Excavations shallower than 1.5m do NOT trigger this category.</span></div>
+    </div>
+    <div class="hrcw-item">
+      <span class="badge">HRCW</span>
+      <div><strong>Work near energised electrical</strong><br><span style="font-size:13px; color:#555;">Electrical rough-in, fit-off, or any work near live installations or overhead/underground power lines.</span></div>
+    </div>
+    <div class="hrcw-item">
+      <span class="badge">HRCW</span>
+      <div><strong>Structural alterations</strong><br><span style="font-size:13px; color:#555;">Modifications to load-bearing elements, use of temporary props or supports to prevent collapse.</span></div>
+    </div>
+    <div class="hrcw-item">
+      <span class="badge">HRCW</span>
+      <div><strong>Demolition</strong><br><span style="font-size:13px; color:#555;">Any demolition work, partial or full, including removal of existing structures.</span></div>
+    </div>
+    <div class="hrcw-item">
+      <span class="badge grey">CHECK</span>
+      <div><strong>Asbestos disturbance</strong><br><span style="font-size:13px; color:#555;">If the project involves any existing structures built before 1990, assume asbestos may be present. Requires SWMS and licensed removalist for ACM.</span></div>
+    </div>
+    <div class="hrcw-item">
+      <span class="badge grey">CHECK</span>
+      <div><strong>Confined spaces</strong><br><span style="font-size:13px; color:#555;">Below-ground pits, enclosed crawl spaces, tanks. Requires confined space permit and entry procedure.</span></div>
+    </div>
+    <div class="hrcw-item">
+      <span class="badge grey">CHECK</span>
+      <div><strong>Work near traffic</strong><br><span style="font-size:13px; color:#555;">Any work in or adjacent to St Laurent Blvd or connecting roads where vehicles are operating.</span></div>
+    </div>
+
+    <p style="margin-top:16px; font-size:13px; color:#666;">
+      <strong>BADGE KEY:</strong> <span style="background:#E8720C; color:white; padding:1px 6px; border-radius:3px; font-size:11px;">HRCW</span> = applies to this site &nbsp; <span style="background:#999; color:white; padding:1px 6px; border-radius:3px; font-size:11px;">CHECK</span> = check with supervisor whether it applies to your task.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2><span class="icon">📌</span> Your SWMS Obligations</h2>
+    <ul>
+      <li>You <strong>must prepare and complete a SWMS</strong> for every HRCW task you perform</li>
+      <li>Your SWMS must be completed and signed <strong>before work commences</strong></li>
+      <li>The Alba site contact must sight your SWMS before you start</li>
+      <li>If the work or hazards change, your SWMS must be updated</li>
+      <li>Keep a copy of your signed SWMS — save or print it from the form</li>
+    </ul>
+    <div style="text-align:center; margin-top:16px;">
+      <button class="btn-submit" onclick="showTab('swms', document.querySelectorAll('.tab-btn')[2])" style="max-width:280px;">
+        ✍️ Go to SWMS Form →
+      </button>
+    </div>
+  </div>
+
+</div><!-- /panel hrcw -->
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TAB 3: SWMS FORM -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div id="swms" class="panel">
+
+  <form id="swmsForm" onsubmit="return false;">
+
+    <!-- Personal Details -->
+    <div class="card">
+      <h2><span class="icon">👷</span> Your Details</h2>
+
+      <div class="form-section">
+        <label>Full Name <span class="req">*</span></label>
+        <input type="text" id="f_name" placeholder="e.g. John Smith" required>
+
+        <label>Company / Business Name <span class="req">*</span></label>
+        <input type="text" id="f_company" placeholder="e.g. Smith Framing Pty Ltd">
+
+        <label>Trade / Occupation <span class="req">*</span></label>
+        <select id="f_trade" required>
+          <option value="">— Select your trade —</option>
+          <option>Carpenter / Framer</option>
+          <option>Electrician</option>
+          <option>Plumber / Gasfitter</option>
+          <option>Concretor</option>
+          <option>Bricklayer / Blocklayer</option>
+          <option>Tiler</option>
+          <option>Plasterer</option>
+          <option>Painter</option>
+          <option>Roofer</option>
+          <option>Scaffolder</option>
+          <option>Excavator / Earthworks</option>
+          <option>Glazier</option>
+          <option>Landscaper</option>
+          <option>Surveyor</option>
+          <option>Other (specify in work description)</option>
+        </select>
+
+        <label>Stage of Works You Are Here For <span class="req">*</span></label>
+        <select id="f_stage" required>
+          <option value="">— Select stage —</option>
+          <option>Site preparation / earthworks</option>
+          <option>Slab / footings</option>
+          <option>Framing / structure</option>
+          <option>Roofing</option>
+          <option>Brickwork / cladding</option>
+          <option>Rough-in (electrical, plumbing, HVAC)</option>
+          <option>Lock-up</option>
+          <option>Internal fit-out</option>
+          <option>Finishing / painting</option>
+          <option>Landscaping / external works</option>
+          <option>Inspection / commissioning</option>
+        </select>
+
+        <label>White Card Number <span class="req">*</span></label>
+        <input type="text" id="f_whitecard" placeholder="e.g. WC123456789" required>
+
+        <label>Licence / Ticket Number <span style="font-size:12px; font-weight:normal; color:#777;">(if applicable — e.g. electrical licence, gasfitting, scaffolding)</span></label>
+        <input type="text" id="f_licence" placeholder="e.g. REC12345 or leave blank if not required">
+
+        <label>Mobile Phone <span class="req">*</span></label>
+        <input type="tel" id="f_phone" placeholder="e.g. 0412 345 678" required>
+
+        <label>Emergency Contact Name &amp; Number <span class="req">*</span></label>
+        <input type="text" id="f_emergency" placeholder="e.g. Jane Smith — 0413 222 333" required>
+
+        <label>Date <span class="req">*</span></label>
+        <input type="date" id="f_date" required>
+      </div>
+    </div>
+
+    <!-- Work Description -->
+    <div class="card">
+      <h2><span class="icon">🔨</span> Work Description</h2>
+      <div class="form-section">
+        <label>Describe the specific work you will be doing on site today <span class="req">*</span></label>
+        <textarea id="f_work" placeholder="e.g. Installing wall frames on ground floor. Setting out and nailing bottom plates, erecting stud walls, fixing top plates." required></textarea>
+
+        <label>Does your work involve High-Risk Construction Work? <span class="req">*</span></label>
+        <select id="f_hrcw_yn" onchange="toggleHrcw()" required>
+          <option value="">— Select —</option>
+          <option value="yes">Yes — HRCW applies to my task</option>
+          <option value="no">No — no HRCW categories apply</option>
+        </select>
+
+        <div id="hrcwSelector" style="display:none; margin-top:12px;">
+          <label>Which HRCW categories apply? (tick all that apply)</label>
+          <div class="check-grid">
+            <label class="check-item"><input type="checkbox" name="hrcw" value="Falls >2m"> Falls &gt; 2m</label>
+            <label class="check-item"><input type="checkbox" name="hrcw" value="Mobile plant"> Mobile plant</label>
+            <label class="check-item"><input type="checkbox" name="hrcw" value="Excavation >1.5m"> Excavation &gt;1.5m</label>
+            <label class="check-item"><input type="checkbox" name="hrcw" value="Energised electrical"> Electrical</label>
+            <label class="check-item"><input type="checkbox" name="hrcw" value="Structural alterations"> Structural</label>
+            <label class="check-item"><input type="checkbox" name="hrcw" value="Demolition"> Demolition</label>
+            <label class="check-item"><input type="checkbox" name="hrcw" value="Asbestos"> Asbestos</label>
+            <label class="check-item"><input type="checkbox" name="hrcw" value="Confined space"> Confined space</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hazards & Controls -->
+    <div class="card">
+      <h2><span class="icon">🛡️</span> Hazards &amp; Control Measures</h2>
+      <div class="form-section">
+        <label>List the main hazards for YOUR specific task <span class="req">*</span></label>
+        <textarea id="f_hazards" placeholder="e.g. Falls from height when working on upper floor framing. Struck by falling timber. Manual handling when lifting frames." required></textarea>
+
+        <label>Control measures you will apply <span class="req">*</span></label>
+        <textarea id="f_controls" placeholder="e.g. Use temporary edge protection / guardrails at all open edges. Wear hard hat at all times. Use two-person lift for heavy frames. Never work alone at height." required></textarea>
+      </div>
+    </div>
+
+    <!-- PPE Checklist -->
+    <div class="card">
+      <h2><span class="icon">🦺</span> PPE I Will Wear on Site</h2>
+      <div class="check-grid">
+        <label class="check-item"><input type="checkbox" name="ppe" value="Hard hat" checked> Hard hat</label>
+        <label class="check-item"><input type="checkbox" name="ppe" value="Safety boots" checked> Safety boots</label>
+        <label class="check-item"><input type="checkbox" name="ppe" value="Hi-vis vest/shirt" checked> Hi-vis vest/shirt</label>
+        <label class="check-item"><input type="checkbox" name="ppe" value="Safety glasses"> Safety glasses</label>
+        <label class="check-item"><input type="checkbox" name="ppe" value="Gloves"> Gloves</label>
+        <label class="check-item"><input type="checkbox" name="ppe" value="Hearing protection"> Ear protection</label>
+        <label class="check-item"><input type="checkbox" name="ppe" value="P2 dust mask"> P2 dust mask</label>
+        <label class="check-item"><input type="checkbox" name="ppe" value="Fall harness"> Fall harness</label>
+      </div>
+    </div>
+
+    <!-- Declaration & Signature -->
+    <div class="card">
+      <h2><span class="icon">✍️</span> Declaration &amp; Signature</h2>
+
+      <div class="declaration">
+        I confirm that:
+        <ul style="margin-top:8px; padding-left:18px; font-size:13px;">
+          <li>I have read and understood the site induction for 5 St Laurent Boulevard, Point Cook</li>
+          <li>I hold a current White Card and any required trade licences</li>
+          <li>I have completed this SWMS truthfully and accurately for my specific task</li>
+          <li>I will apply all the control measures listed above</li>
+          <li>I understand that failure to comply with site safety rules may result in my removal from site</li>
+          <li>I will report all hazards and incidents to Alba Developers immediately</li>
+        </ul>
+      </div>
+
+      <div class="declaration-check">
+        <input type="checkbox" id="f_agree" required>
+        <label for="f_agree" style="margin:0; font-weight:bold; cursor:pointer;">I agree to the above declaration <span class="req">*</span></label>
+      </div>
+
+      <label style="margin-top:16px;">Signature — draw below <span class="req">*</span></label>
+      <div class="sig-wrap">
+        <canvas id="signatureCanvas"></canvas>
+        <div class="sig-controls">
+          <button type="button" class="btn-clear" onclick="clearSig()">✕ Clear</button>
+        </div>
+      </div>
+      <p style="font-size:12px; color:#888; margin-top:6px;">Draw your signature with your finger or mouse</p>
+
+      <button type="button" class="btn-submit" onclick="submitForm()">
+        💾 Save &amp; Print SWMS
+      </button>
+
+      <div id="successMsg">
+        <h3>✅ SWMS Complete</h3>
+        <p>Your SWMS has been saved. The print dialog will open — save as PDF to keep a copy for your records.</p>
+        <p style="margin-top:8px; font-size:13px;">Share a copy with the Alba site contact if requested. Have a safe day on site.</p>
+      </div>
+    </div>
+
+  </form>
+
+  <div class="disclaimer">
+    Prepared to assist compliance with the <em>Occupational Health and Safety Regulations 2017 (Vic)</em> and the <em>OHS Act 2004 (Vic)</em>.<br>
+    The Principal Contractor and each subcontractor remain responsible for ensuring all SWMS are accurate and reviewed before HRCW commences.<br>
+    This document does not constitute legal advice. — Alba Developers Pty Ltd, 5 St Laurent Blvd Point Cook
+  </div>
+
+</div><!-- /panel swms -->
+
+
+<script>
+/* ── TAB NAVIGATION ── */
+function showTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+/* ── SET TODAY'S DATE ── */
+window.addEventListener('DOMContentLoaded', function() {
+  var d = new Date();
+  var y = d.getFullYear();
+  var m = String(d.getMonth() + 1).padStart(2, '0');
+  var day = String(d.getDate()).padStart(2, '0');
+  document.getElementById('f_date').value = y + '-' + m + '-' + day;
+  initCanvas();
+});
+
+/* ── SHOW/HIDE HRCW SELECTOR ── */
+function toggleHrcw() {
+  var v = document.getElementById('f_hrcw_yn').value;
+  document.getElementById('hrcwSelector').style.display = (v === 'yes') ? 'block' : 'none';
+}
+
+/* ── SIGNATURE CANVAS ── */
+var sigDrawing = false;
+var sigLast = {x: 0, y: 0};
+
+function initCanvas() {
+  var canvas = document.getElementById('signatureCanvas');
+  var rect = canvas.getBoundingClientRect();
+  canvas.width = canvas.offsetWidth;
+  canvas.height = 140;
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fafafa';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Mouse
+  canvas.addEventListener('mousedown', function(e) {
+    sigDrawing = true;
+    var r = canvas.getBoundingClientRect();
+    sigLast = {x: e.clientX - r.left, y: e.clientY - r.top};
+  });
+  canvas.addEventListener('mousemove', function(e) {
+    if (!sigDrawing) return;
+    var r = canvas.getBoundingClientRect();
+    var x = e.clientX - r.left, y = e.clientY - r.top;
+    drawLine(canvas, sigLast.x, sigLast.y, x, y);
+    sigLast = {x: x, y: y};
+  });
+  canvas.addEventListener('mouseup', function() { sigDrawing = false; });
+  canvas.addEventListener('mouseleave', function() { sigDrawing = false; });
+
+  // Touch
+  canvas.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    sigDrawing = true;
+    var r = canvas.getBoundingClientRect();
+    sigLast = {x: e.touches[0].clientX - r.left, y: e.touches[0].clientY - r.top};
+  }, {passive: false});
+  canvas.addEventListener('touchmove', function(e) {
+    e.preventDefault();
+    if (!sigDrawing) return;
+    var r = canvas.getBoundingClientRect();
+    var x = e.touches[0].clientX - r.left, y = e.touches[0].clientY - r.top;
+    drawLine(canvas, sigLast.x, sigLast.y, x, y);
+    sigLast = {x: x, y: y};
+  }, {passive: false});
+  canvas.addEventListener('touchend', function() { sigDrawing = false; });
+}
+
+function drawLine(canvas, x1, y1, x2, y2) {
+  var ctx = canvas.getContext('2d');
+  ctx.strokeStyle = '#171615';
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+}
+
+function clearSig() {
+  var canvas = document.getElementById('signatureCanvas');
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fafafa';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+function isSigBlank() {
+  var canvas = document.getElementById('signatureCanvas');
+  var ctx = canvas.getContext('2d');
+  var data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  for (var i = 0; i < data.length; i += 4) {
+    if (data[i] < 250 || data[i+1] < 250 || data[i+2] < 250) return false;
+  }
+  return true;
+}
+
+/* ── FORM SUBMIT ── */
+function submitForm() {
+  // Basic required fields
+  var required = ['f_name', 'f_trade', 'f_stage', 'f_whitecard', 'f_phone', 'f_emergency', 'f_date', 'f_hrcw_yn', 'f_work', 'f_hazards', 'f_controls'];
+  for (var i = 0; i < required.length; i++) {
+    var el = document.getElementById(required[i]);
+    if (!el.value.trim()) {
+      el.focus();
+      alert('Please fill in all required fields (marked with *).');
+      return;
+    }
+  }
+  if (!document.getElementById('f_agree').checked) {
+    alert('Please tick the declaration checkbox before submitting.');
+    return;
+  }
+  if (isSigBlank()) {
+    alert('Please sign the form using your finger or mouse before submitting.');
+    return;
+  }
+  // Show success
+  document.getElementById('successMsg').style.display = 'block';
+  document.getElementById('successMsg').scrollIntoView({behavior: 'smooth'});
+  setTimeout(function() { window.print(); }, 600);
+}
+</script>
+
+</body>
+</html>
