@@ -710,6 +710,7 @@
       <button type="button" class="btn-submit" onclick="submitForm()">
         💾 Save &amp; Print SWMS
       </button>
+      <p id="submitStatus" style="display:none; margin-top:10px; font-size:13px; color:#6b655e;"></p>
 
       <div id="successMsg">
         <h3>✅ SWMS Complete</h3>
@@ -730,12 +731,21 @@
 
 
 <script>
+var GOOGLE_SHEETS_WEB_APP_URL = '';
+var signatureCanvasReady = false;
+var signatureHasInk = false;
+var sigDrawing = false;
+var sigLast = {x: 0, y: 0};
+
 /* ── TAB NAVIGATION ── */
 function showTab(id, btn) {
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   if (btn) btn.classList.add('active');
+  if (id === 'swms') {
+    ensureSignatureCanvasReady();
+  }
   window.scrollTo(0, 0);
 }
 
@@ -746,7 +756,6 @@ window.addEventListener('DOMContentLoaded', function() {
   var m = String(d.getMonth() + 1).padStart(2, '0');
   var day = String(d.getDate()).padStart(2, '0');
   document.getElementById('f_date').value = y + '-' + m + '-' + day;
-  initCanvas();
 });
 
 /* ── SHOW/HIDE HRCW SELECTOR ── */
@@ -756,50 +765,68 @@ function toggleHrcw() {
 }
 
 /* ── SIGNATURE CANVAS ── */
-var sigDrawing = false;
-var sigLast = {x: 0, y: 0};
+function ensureSignatureCanvasReady() {
+  if (!signatureCanvasReady) {
+    initCanvas();
+  } else {
+    resizeCanvas(true);
+  }
+}
 
 function initCanvas() {
   var canvas = document.getElementById('signatureCanvas');
-  var rect = canvas.getBoundingClientRect();
-  canvas.width = canvas.offsetWidth;
-  canvas.height = 140;
-  var ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#fafafa';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  signatureCanvasReady = true;
+  resizeCanvas(false);
 
-  // Mouse
-  canvas.addEventListener('mousedown', function(e) {
+  canvas.addEventListener('pointerdown', function(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
     sigDrawing = true;
     var r = canvas.getBoundingClientRect();
     sigLast = {x: e.clientX - r.left, y: e.clientY - r.top};
+    if (canvas.setPointerCapture) {
+      canvas.setPointerCapture(e.pointerId);
+    }
   });
-  canvas.addEventListener('mousemove', function(e) {
+  canvas.addEventListener('pointermove', function(e) {
     if (!sigDrawing) return;
+    e.preventDefault();
     var r = canvas.getBoundingClientRect();
     var x = e.clientX - r.left, y = e.clientY - r.top;
     drawLine(canvas, sigLast.x, sigLast.y, x, y);
     sigLast = {x: x, y: y};
   });
-  canvas.addEventListener('mouseup', function() { sigDrawing = false; });
-  canvas.addEventListener('mouseleave', function() { sigDrawing = false; });
+  canvas.addEventListener('pointerup', stopSignatureDraw);
+  canvas.addEventListener('pointerleave', stopSignatureDraw);
+  canvas.addEventListener('pointercancel', stopSignatureDraw);
+}
 
-  // Touch
-  canvas.addEventListener('touchstart', function(e) {
-    e.preventDefault();
-    sigDrawing = true;
-    var r = canvas.getBoundingClientRect();
-    sigLast = {x: e.touches[0].clientX - r.left, y: e.touches[0].clientY - r.top};
-  }, {passive: false});
-  canvas.addEventListener('touchmove', function(e) {
-    e.preventDefault();
-    if (!sigDrawing) return;
-    var r = canvas.getBoundingClientRect();
-    var x = e.touches[0].clientX - r.left, y = e.touches[0].clientY - r.top;
-    drawLine(canvas, sigLast.x, sigLast.y, x, y);
-    sigLast = {x: x, y: y};
-  }, {passive: false});
-  canvas.addEventListener('touchend', function() { sigDrawing = false; });
+function stopSignatureDraw() {
+  sigDrawing = false;
+}
+
+function resizeCanvas(preserveDrawing) {
+  var canvas = document.getElementById('signatureCanvas');
+  var width = Math.max(Math.floor(canvas.parentElement.clientWidth), 280);
+  var previousCanvas = null;
+
+  if (preserveDrawing && canvas.width > 0 && canvas.height > 0 && signatureHasInk) {
+    previousCanvas = document.createElement('canvas');
+    previousCanvas.width = canvas.width;
+    previousCanvas.height = canvas.height;
+    previousCanvas.getContext('2d').drawImage(canvas, 0, 0);
+  }
+
+  canvas.width = width;
+  canvas.height = 140;
+
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#faf7f1';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  if (previousCanvas) {
+    ctx.drawImage(previousCanvas, 0, 0, previousCanvas.width, previousCanvas.height, 0, 0, canvas.width, canvas.height);
+  }
 }
 
 function drawLine(canvas, x1, y1, x2, y2) {
@@ -812,29 +839,81 @@ function drawLine(canvas, x1, y1, x2, y2) {
   ctx.moveTo(x1, y1);
   ctx.lineTo(x2, y2);
   ctx.stroke();
+  signatureHasInk = true;
 }
 
 function clearSig() {
   var canvas = document.getElementById('signatureCanvas');
   var ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#fafafa';
+  ctx.fillStyle = '#faf7f1';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+  signatureHasInk = false;
 }
 
 function isSigBlank() {
-  var canvas = document.getElementById('signatureCanvas');
-  var ctx = canvas.getContext('2d');
-  var data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-  for (var i = 0; i < data.length; i += 4) {
-    if (data[i] < 250 || data[i+1] < 250 || data[i+2] < 250) return false;
+  return !signatureHasInk;
+}
+
+function getCheckedValues(name) {
+  return Array.from(document.querySelectorAll('input[name="' + name + '"]:checked')).map(function(input) {
+    return input.value;
+  });
+}
+
+function buildSubmissionPayload() {
+  return {
+    submittedAt: new Date().toISOString(),
+    projectAddress: '5 St Laurent Boulevard, Point Cook VIC 3030',
+    company: document.getElementById('f_company').value.trim(),
+    fullName: document.getElementById('f_name').value.trim(),
+    trade: document.getElementById('f_trade').value.trim(),
+    stage: document.getElementById('f_stage').value.trim(),
+    whiteCardNumber: document.getElementById('f_whitecard').value.trim(),
+    licenceNumber: document.getElementById('f_licence').value.trim(),
+    phone: document.getElementById('f_phone').value.trim(),
+    emergencyContact: document.getElementById('f_emergency').value.trim(),
+    date: document.getElementById('f_date').value.trim(),
+    hrcwApplies: document.getElementById('f_hrcw_yn').value.trim(),
+    hrcwCategories: getCheckedValues('hrcw').join(', '),
+    workDescription: document.getElementById('f_work').value.trim(),
+    hazards: document.getElementById('f_hazards').value.trim(),
+    controls: document.getElementById('f_controls').value.trim(),
+    ppe: getCheckedValues('ppe').join(', '),
+    declarationAccepted: document.getElementById('f_agree').checked ? 'Yes' : 'No',
+    signatureProvided: signatureHasInk ? 'Yes' : 'No',
+    sourcePage: window.location.href
+  };
+}
+
+async function syncToGoogleSheets(payload) {
+  if (!GOOGLE_SHEETS_WEB_APP_URL) {
+    return { enabled: false, ok: false };
   }
-  return true;
+
+  var response = await fetch(GOOGLE_SHEETS_WEB_APP_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    throw new Error('Sync failed with status ' + response.status);
+  }
+
+  return { enabled: true, ok: true };
+}
+
+function setSubmitStatus(message, isError) {
+  var el = document.getElementById('submitStatus');
+  el.style.display = message ? 'block' : 'none';
+  el.textContent = message || '';
+  el.style.color = isError ? '#b42318' : '#6b655e';
 }
 
 /* ── FORM SUBMIT ── */
-function submitForm() {
+async function submitForm() {
   // Basic required fields
-  var required = ['f_name', 'f_trade', 'f_stage', 'f_whitecard', 'f_phone', 'f_emergency', 'f_date', 'f_hrcw_yn', 'f_work', 'f_hazards', 'f_controls'];
+  var required = ['f_name', 'f_company', 'f_trade', 'f_stage', 'f_whitecard', 'f_phone', 'f_emergency', 'f_date', 'f_hrcw_yn', 'f_work', 'f_hazards', 'f_controls'];
   for (var i = 0; i < required.length; i++) {
     var el = document.getElementById(required[i]);
     if (!el.value.trim()) {
@@ -851,11 +930,32 @@ function submitForm() {
     alert('Please sign the form using your finger or mouse before submitting.');
     return;
   }
-  // Show success
+
+  var payload = buildSubmissionPayload();
+  setSubmitStatus('');
+
+  try {
+    var syncResult = await syncToGoogleSheets(payload);
+    if (syncResult.enabled) {
+      setSubmitStatus('SWMS synced to Google Sheets successfully.', false);
+    } else {
+      setSubmitStatus('Google Sheets sync is not configured yet. Add your Apps Script web app URL in the page script when you are ready.', false);
+    }
+  } catch (error) {
+    setSubmitStatus('Could not send this SWMS to Google Sheets yet. The form can still be printed, but the sheet connection needs to be checked.', true);
+  }
+
   document.getElementById('successMsg').style.display = 'block';
   document.getElementById('successMsg').scrollIntoView({behavior: 'smooth'});
   setTimeout(function() { window.print(); }, 600);
 }
+
+window.addEventListener('resize', function() {
+  var swmsPanel = document.getElementById('swms');
+  if (signatureCanvasReady && swmsPanel.classList.contains('active')) {
+    resizeCanvas(true);
+  }
+});
 </script>
 
 </body>
